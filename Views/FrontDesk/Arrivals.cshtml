@@ -1,0 +1,37 @@
+@model List<Reservation>
+@{ ViewData["Title"] = "Today's Arrivals"; }
+
+<div class="page-card">
+    <h6 class="section-title"><i class="fas fa-sign-in-alt me-2"></i>Today's Arrivals — @DateTime.Today.ToString("MMMM dd, yyyy")</h6>
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead><tr><th>Reference</th><th>Guest</th><th>Room</th><th>Nights</th><th>Amount Due</th><th>Type</th><th>Action</th></tr></thead>
+            <tbody>
+                @foreach (var r in Model)
+                {
+                    <tr>
+                        <td><a asp-controller="Reservation" asp-action="Details" asp-route-id="@r.Id">@r.ReferenceNumber</a></td>
+                        <td>
+                            <div class="fw-semibold">@r.Guest?.FullName</div>
+                            <div class="small text-muted">@r.Guest?.ContactNumber</div>
+                        </td>
+                        <td>@r.Room?.RoomNumber (@r.Room?.RoomType)</td>
+                        <td>@r.NumberOfNights</td>
+                        <td>₱@r.AmountDue.ToString("N2")</td>
+                        <td><span class="badge bg-light text-dark border">@r.ReservationType</span></td>
+                        <td>
+                            <form asp-action="CheckIn" asp-route-id="@r.Id" method="post" class="d-inline">
+                                @Html.AntiForgeryToken()
+                                <button class="btn btn-sm btn-success"><i class="fas fa-sign-in-alt me-1"></i>Check In</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+                @if (!Model.Any())
+                {
+                    <tr><td colspan="7" class="text-center text-muted py-4"><i class="fas fa-check-circle me-2 text-success"></i>No arrivals today.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

@@ -1,0 +1,57 @@
+@model LoginViewModel
+@{ Layout = null; }
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Login – HotelEase</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+    <link rel="stylesheet" href="~/css/site.css"/>
+</head>
+<body>
+<div class="login-wrapper">
+    <div class="login-card card p-4 p-md-5">
+        <div class="text-center mb-4">
+            <div class="login-logo"><i class="fas fa-hotel"></i></div>
+            <h3 class="fw-bold mt-2">HotelEase</h3>
+            <p class="text-muted small">Alemar Budgetel Hotel </p>
+        </div>
+        <form asp-action="Login" method="post">
+            <input type="hidden" name="returnUrl" value="@ViewData["ReturnUrl"]" />
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="All" class="alert alert-danger py-2 small"></div>
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label fw-semibold"></label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="fas fa-envelope"></i></span>
+                    <input asp-for="Email" class="form-control" placeholder="email@hotelease.com"/>
+                </div>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Password" class="form-label fw-semibold"></label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="fas fa-lock"></i></span>
+                    <input asp-for="Password" class="form-control" placeholder="Password"/>
+                </div>
+            </div>
+            <div class="mb-4 form-check">
+                <input asp-for="RememberMe" class="form-check-input"/>
+                <label asp-for="RememberMe" class="form-check-label">Remember me</label>
+            </div>
+            <button type="submit" class="btn w-100 btn-primary-custom fw-semibold py-2">
+                <i class="fas fa-sign-in-alt me-2"></i>Sign In
+            </button>
+        </form>
+        <hr class="my-4"/>
+        <div class="text-center">
+            <a href="/Reservation/Public" class="text-decoration-none small">
+                <i class="fas fa-calendar-plus me-1"></i>Make a Reservation Online
+            </a>
+        </div>
+    </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

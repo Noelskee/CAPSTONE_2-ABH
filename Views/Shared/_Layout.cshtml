@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - HotelEase</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" />
+</head>
+<body>
+@if (User.Identity?.IsAuthenticated == true)
+{
+<div class="d-flex" id="wrapper">
+    <!-- Sidebar -->
+    <div id="sidebar" class="sidebar">
+        <div class="sidebar-brand">
+            <i class="fas fa-hotel me-2"></i>HotelEase
+            <div class="sidebar-brand-sub">Alemar Budgetel</div>
+        </div>
+        <nav class="sidebar-nav">
+            <a asp-controller="Home" asp-action="Index" class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString()=="Home"?"active":"")">
+                <i class="fas fa-tachometer-alt"></i> Dashboard
+            </a>
+            <div class="nav-section">Reservations</div>
+            <a asp-controller="Reservation" asp-action="Index" class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString()=="Reservation"?"active":"")">
+                <i class="fas fa-calendar-check"></i> All Reservations
+            </a>
+            <a asp-controller="Reservation" asp-action="Create" class="nav-link">
+                <i class="fas fa-plus-circle"></i> New Reservation
+            </a>
+            <div class="nav-section">Front Desk</div>
+            <a asp-controller="FrontDesk" asp-action="Arrivals" class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString()=="Arrivals"?"active":"")">
+                <i class="fas fa-sign-in-alt"></i> Arrivals
+            </a>
+            <a asp-controller="FrontDesk" asp-action="Departures" class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString()=="Departures"?"active":"")">
+                <i class="fas fa-sign-out-alt"></i> Departures
+            </a>
+            <div class="nav-section">Housekeeping</div>
+            <a asp-controller="Housekeeping" asp-action="Index" class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString()=="Housekeeping" && ViewContext.RouteData.Values["action"]?.ToString()=="Index"?"active":"")">
+                <i class="fas fa-broom"></i> Room Status
+            </a>
+            <a asp-controller="Housekeeping" asp-action="Logs" class="nav-link">
+                <i class="fas fa-clipboard-list"></i> Housekeeping Log
+            </a>
+            @if (User.IsInRole("Admin") || User.IsInRole("FrontDesk"))
+            {
+            <div class="nav-section">Management</div>
+            <a asp-controller="Room" asp-action="Index" class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString()=="Room"?"active":"")">
+                <i class="fas fa-door-open"></i> Rooms
+            </a>
+            <a asp-controller="Report" asp-action="Index" class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString()=="Report"?"active":"")">
+                <i class="fas fa-chart-bar"></i> Reports
+            </a>
+            }
+            @if (User.IsInRole("Admin"))
+            {
+            <a asp-controller="Account" asp-action="UserList" class="nav-link">
+                <i class="fas fa-users-cog"></i> Users
+            </a>
+            }
+        </nav>
+    </div>
+    <!-- Page Content -->
+    <div id="page-content-wrapper">
+        <nav class="navbar navbar-expand-lg navbar-light topbar">
+            <div class="container-fluid">
+                <span class="navbar-brand">@ViewData["Title"]</span>
+                <div class="ms-auto d-flex align-items-center gap-3">
+                    <span class="text-muted small"><i class="fas fa-user me-1"></i>@User.Identity?.Name</span>
+                    <form asp-controller="Account" asp-action="Logout" method="post">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                            <i class="fas fa-sign-out-alt"></i> Logout
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </nav>
+        <div class="container-fluid main-content">
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show">
+                    <i class="fas fa-check-circle me-2"></i>@TempData["Success"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+            @if (TempData["Error"] != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show">
+                    <i class="fas fa-exclamation-circle me-2"></i>@TempData["Error"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+            @RenderBody()
+        </div>
+    </div>
+</div>
+}
+else
+{
+    @RenderBody()
+}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+<script src="~/js/site.js"></script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

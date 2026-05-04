@@ -1,0 +1,51 @@
+@model ReportFilterViewModel
+@{ ViewData["Title"] = "Reports"; }
+
+<div class="page-card" style="max-width:600px">
+    <h6 class="section-title"><i class="fas fa-chart-bar me-2"></i>Generate Report</h6>
+    <form asp-action="Generate" method="post">
+        @Html.AntiForgeryToken()
+        <div class="row g-3">
+            <div class="col-6">
+                <label asp-for="DateFrom" class="form-label fw-semibold"></label>
+                <input asp-for="DateFrom" type="date" class="form-control" />
+            </div>
+            <div class="col-6">
+                <label asp-for="DateTo" class="form-label fw-semibold"></label>
+                <input asp-for="DateTo" type="date" class="form-control" />
+            </div>
+            <div class="col-12">
+                <label asp-for="ReportType" class="form-label fw-semibold">Report Type</label>
+                <div class="row g-2 mt-1">
+                    @foreach (var type in new[] { "Arrivals", "Departures", "Transactions", "Occupancy" })
+                    {
+                        <div class="col-6">
+                            <div class="form-check border rounded p-2">
+                                <input class="form-check-input" type="radio" name="ReportType"
+                                       id="rt_@type" value="@type"
+                                       checked="@(Model.ReportType == type)" />
+                                <label class="form-check-label" for="rt_@type">
+                                    @{
+                                        var icon = type switch {
+                                            "Arrivals"     => "fas fa-sign-in-alt",
+                                            "Departures"   => "fas fa-sign-out-alt",
+                                            "Transactions" => "fas fa-receipt",
+                                            "Occupancy"    => "fas fa-bed",
+                                            _              => "fas fa-file"
+                                        };
+                                    }
+                                    <i class="@icon me-1"></i>@type
+                                </label>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+        <div class="mt-4">
+            <button type="submit" class="btn btn-primary-custom">
+                <i class="fas fa-search me-2"></i>Generate Report
+            </button>
+        </div>
+    </form>
+</div>

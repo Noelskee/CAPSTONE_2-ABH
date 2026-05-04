@@ -1,0 +1,32 @@
+@model List<HousekeepingLog>
+@{ ViewData["Title"] = "Housekeeping Log"; }
+
+<div class="page-card">
+    <div class="d-flex justify-content-between mb-3">
+        <h6 class="section-title mb-0"><i class="fas fa-clipboard-list me-2"></i>Housekeeping Activity Log</h6>
+        <a asp-action="Index" class="btn btn-sm btn-outline-secondary"><i class="fas fa-arrow-left me-1"></i>Back to Rooms</a>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover table-sm">
+            <thead><tr><th>Date/Time</th><th>Room</th><th>Action</th><th>From</th><th>To</th><th>Notes</th><th>By</th></tr></thead>
+            <tbody>
+                @foreach (var log in Model)
+                {
+                    <tr>
+                        <td class="small">@log.LoggedAt.ToString("MMM dd hh:mm tt")</td>
+                        <td>@log.Room?.RoomNumber</td>
+                        <td><span class="badge bg-primary">@log.Action</span></td>
+                        <td><span class="badge bg-secondary">@log.PreviousStatus</span></td>
+                        <td><span class="badge bg-info text-dark">@log.NewStatus</span></td>
+                        <td class="small">@log.Notes</td>
+                        <td class="small">@log.LoggedByName</td>
+                    </tr>
+                }
+                @if (!Model.Any())
+                {
+                    <tr><td colspan="7" class="text-center text-muted py-4">No logs yet.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

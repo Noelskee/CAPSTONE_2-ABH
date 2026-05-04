@@ -1,0 +1,124 @@
+@model DashboardViewModel
+@{ ViewData["Title"] = "Dashboard"; }
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-4 col-lg-2">
+        <div class="stat-card bg-available">
+            <div class="stat-icon"><i class="fas fa-check-circle"></i></div>
+            <div class="stat-value">@Model.AvailableRooms</div>
+            <div class="stat-label">Available</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+        <div class="stat-card bg-occupied">
+            <div class="stat-icon"><i class="fas fa-bed"></i></div>
+            <div class="stat-value">@Model.OccupiedRooms</div>
+            <div class="stat-label">Occupied</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+        <div class="stat-card bg-reserved">
+            <div class="stat-icon"><i class="fas fa-calendar-check"></i></div>
+            <div class="stat-value">@Model.ReservedRooms</div>
+            <div class="stat-label">Reserved</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+        <div class="stat-card bg-cleaning">
+            <div class="stat-icon"><i class="fas fa-broom"></i></div>
+            <div class="stat-value">@Model.ForCleaningRooms</div>
+            <div class="stat-label">For Cleaning</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+        <div class="stat-card bg-arrivals">
+            <div class="stat-icon"><i class="fas fa-sign-in-alt"></i></div>
+            <div class="stat-value">@Model.TodayArrivals</div>
+            <div class="stat-label">Today Arrivals</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+        <div class="stat-card bg-revenue">
+            <div class="stat-icon"><i class="fas fa-peso-sign"></i></div>
+            <div class="stat-value" style="font-size:1.3rem">₱@Model.TodayRevenue.ToString("N0")</div>
+            <div class="stat-label">Today Revenue</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <!-- Room Status Grid -->
+    <div class="col-lg-5">
+        <div class="page-card h-100">
+            <h6 class="section-title"><i class="fas fa-th me-2"></i>Room Status Overview</h6>
+            <div class="row g-2">
+                @foreach (var room in Model.RoomStatusList)
+                {
+                    var sc = room.Status switch {
+                        RoomStatus.Available   => "room-status-available",
+                        RoomStatus.Occupied    => "room-status-occupied",
+                        RoomStatus.Reserved    => "room-status-reserved",
+                        RoomStatus.ForCleaning => "room-status-forcleaning",
+                        _ => ""
+                    };
+                    var bc = room.Status switch {
+                        RoomStatus.Available   => "badge-available",
+                        RoomStatus.Occupied    => "badge-occupied",
+                        RoomStatus.Reserved    => "badge-reserved",
+                        RoomStatus.ForCleaning => "badge-forcleaning",
+                        _ => ""
+                    };
+                    <div class="col-4">
+                        <div class="room-card card text-center p-2 @sc">
+                            <div class="fw-bold">@room.RoomNumber</div>
+                            <div class="small text-muted">@room.RoomType</div>
+                            <span class="badge @bc mt-1" style="font-size:.65rem">@room.Status</span>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+    <!-- Recent Reservations -->
+    <div class="col-lg-7">
+        <div class="page-card h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h6 class="section-title mb-0"><i class="fas fa-clock me-2"></i>Recent Reservations</h6>
+                <a asp-controller="Reservation" asp-action="Index" class="btn btn-sm btn-outline-primary">View All</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-sm table-hover">
+                    <thead>
+                        <tr>
+                            <th>Reference</th><th>Guest</th><th>Room</th><th>Check-In</th><th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var r in Model.RecentReservations)
+                        {
+                            var badge = r.Status switch {
+                                ReservationStatus.Pending    => "bg-warning text-dark",
+                                ReservationStatus.Confirmed  => "bg-primary",
+                                ReservationStatus.CheckedIn  => "bg-success",
+                                ReservationStatus.CheckedOut => "bg-secondary",
+                                ReservationStatus.Cancelled  => "bg-danger",
+                                _ => "bg-light text-dark"
+                            };
+                            <tr>
+                                <td><a asp-controller="Reservation" asp-action="Details" asp-route-id="@r.Id" class="text-decoration-none">@r.ReferenceNumber</a></td>
+                                <td>@r.Guest?.FullName</td>
+                                <td>@r.Room?.RoomNumber</td>
+                                <td>@r.CheckInDate.ToString("MMM d")</td>
+                                <td><span class="badge @badge">@r.Status</span></td>
+                            </tr>
+                        }
+                        @if (!Model.RecentReservations.Any())
+                        {
+                            <tr><td colspan="5" class="text-center text-muted py-3">No reservations yet.</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

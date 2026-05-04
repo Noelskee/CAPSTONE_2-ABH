@@ -1,0 +1,101 @@
+@model List<Room>
+@{ ViewData["Title"] = "Room Status – Housekeeping"; }
+
+<div class="page-card">
+    <div class="d-flex justify-content-between mb-3">
+        <h6 class="section-title mb-0"><i class="fas fa-broom me-2"></i>Room Status Board</h6>
+        <a asp-action="Logs" class="btn btn-sm btn-outline-secondary"><i class="fas fa-history me-1"></i>View Logs</a>
+    </div>
+
+    <!-- Legend -->
+    <div class="d-flex gap-3 mb-4 flex-wrap">
+        <span><span class="badge badge-available">●</span> Available</span>
+        <span><span class="badge badge-occupied">●</span> Occupied</span>
+        <span><span class="badge badge-reserved">●</span> Reserved</span>
+        <span><span class="badge badge-forcleaning">●</span> For Cleaning</span>
+    </div>
+
+    <div class="row g-3">
+        @foreach (var room in Model)
+        {
+            var sc = room.Status switch {
+                RoomStatus.Available   => "room-status-available",
+                RoomStatus.Occupied    => "room-status-occupied",
+                RoomStatus.Reserved    => "room-status-reserved",
+                RoomStatus.ForCleaning => "room-status-forcleaning",
+                _ => ""
+            };
+            var bc = room.Status switch {
+                RoomStatus.Available   => "badge-available",
+                RoomStatus.Occupied    => "badge-occupied",
+                RoomStatus.Reserved    => "badge-reserved",
+                RoomStatus.ForCleaning => "badge-forcleaning",
+                _ => ""
+            };
+            <div class="col-6 col-md-4 col-lg-3">
+                <div class="card room-card @sc p-3">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <div>
+                            <div class="fw-bold fs-5">Room @room.RoomNumber</div>
+                            <div class="small text-muted">@room.RoomType | Floor @room.Floor</div>
+                        </div>
+                        <span class="badge @bc">@room.Status</span>
+                    </div>
+                    <div class="small text-muted mb-2">Capacity: @room.Capacity guests</div>
+                    <button class="btn btn-sm btn-outline-primary w-100"
+                        data-bs-toggle="modal" data-bs-target="#statusModal"
+                        data-roomid="@room.Id" data-roomno="@room.RoomNumber"
+                        data-status="@room.Status">
+                        <i class="fas fa-edit me-1"></i>Update Status
+                    </button>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+<!-- Update Modal -->
+<div class="modal fade" id="statusModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-edit me-2"></i>Update Room Status</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form asp-action="UpdateStatus" method="post">
+                @Html.AntiForgeryToken()
+                <div class="modal-body">
+                    <input type="hidden" name="RoomId" id="modalRoomId" />
+                    <p>Updating: <strong id="modalRoomNo"></strong></p>
+                    <div class="mb-3">
+                        <label class="form-label">New Status</label>
+                        <select name="NewStatus" class="form-select">
+                            @foreach (var s in Enum.GetValues<RoomStatus>())
+                            {
+                                <option value="@s">@s</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Notes (optional)</label>
+                        <textarea name="Notes" class="form-control" rows="2"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary-custom">Update</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+document.getElementById('statusModal').addEventListener('show.bs.modal', function (e) {
+    const btn = e.relatedTarget;
+    document.getElementById('modalRoomId').value = btn.dataset.roomid;
+    document.getElementById('modalRoomNo').textContent = 'Room ' + btn.dataset.roomno;
+});
+</script>
+}

@@ -1,0 +1,180 @@
+@model List<Room>
+@{ Layout = null; }
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Book a Room – HotelEase | Alemar Budgetel</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+    <link rel="stylesheet" href="~/css/site.css"/>
+    <style>
+        body { background: #f4f6f9; }
+        .public-header {
+            background: linear-gradient(135deg, #1a3c5e 0%, #2563a8 100%);
+            color: #fff; padding: 40px 0 30px;
+        }
+    </style>
+</head>
+<body>
+<div class="public-header text-center">
+    <h2 class="fw-bold"><i class="fas fa-hotel me-2"></i>Alemar Budgetel</h2>
+    <p class="mb-0 opacity-75">Online Room Reservation</p>
+    <div class="mt-3">
+        <a href="/Account/Login" class="btn btn-outline-light btn-sm">
+            <i class="fas fa-sign-in-alt me-1"></i>Staff Login
+        </a>
+    </div>
+</div>
+
+<div class="container py-4">
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success"><i class="fas fa-check-circle me-2"></i>@TempData["Success"]</div>
+    }
+
+    <div class="row g-4">
+        <!-- Booking Form -->
+        <div class="col-lg-5">
+            <div class="page-card sticky-top" style="top:16px">
+                <h5 class="section-title"><i class="fas fa-calendar-plus me-2"></i>Reserve a Room</h5>
+                <form asp-action="PublicCreate" method="post">
+                    @Html.AntiForgeryToken()
+                    <div class="row g-2">
+                        <div class="col-6">
+                            <label class="form-label form-label-sm">First Name *</label>
+                            <input name="GuestFirstName" class="form-control form-control-sm" required />
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label form-label-sm">Last Name *</label>
+                            <input name="GuestLastName" class="form-control form-control-sm" required />
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label form-label-sm">Email *</label>
+                            <input name="GuestEmail" type="email" class="form-control form-control-sm" required />
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label form-label-sm">Contact Number *</label>
+                            <input name="GuestContact" class="form-control form-control-sm" required />
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label form-label-sm">Nationality</label>
+                            <input name="GuestNationality" class="form-control form-control-sm" placeholder="e.g. Filipino" />
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label form-label-sm">Room *</label>
+                            <select name="RoomId" id="RoomId" class="form-select form-select-sm" required>
+                                <option value="">-- Select Room --</option>
+                                @foreach (var room in Model)
+                                {
+                                    <option value="@room.Id" data-rate="@room.RatePerNight">
+                                        Room @room.RoomNumber – @room.RoomType (₱@room.RatePerNight.ToString("N0")/night)
+                                    </option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label form-label-sm">Check-In *</label>
+                            <input name="CheckInDate" id="CheckInDate" type="date" class="form-control form-control-sm"
+                                   value="@DateTime.Today.ToString("yyyy-MM-dd")" required />
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label form-label-sm">Check-Out *</label>
+                            <input name="CheckOutDate" id="CheckOutDate" type="date" class="form-control form-control-sm"
+                                   value="@DateTime.Today.AddDays(1).ToString("yyyy-MM-dd")" required />
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label form-label-sm">No. of Guests</label>
+                            <input name="NumberOfGuests" type="number" min="1" max="10" value="1" class="form-control form-control-sm" />
+                        </div>
+                        <div class="col-6">
+                            <div class="mt-3">
+                                <div class="form-check form-check-inline">
+                                    <input name="IsSeniorCitizen" type="checkbox" id="IsSeniorCitizen" class="form-check-input" value="true" />
+                                    <label for="IsSeniorCitizen" class="form-check-label small">Senior</label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input name="IsPwd" type="checkbox" id="IsPwd" class="form-check-input" value="true" />
+                                    <label for="IsPwd" class="form-check-label small">PWD</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label form-label-sm">Special Requests</label>
+                            <textarea name="SpecialRequests" class="form-control form-control-sm" rows="2"
+                                      placeholder="Any special requests..."></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Billing Preview -->
+                    <div class="card border-primary mt-3">
+                        <div class="card-body p-2">
+                            <div class="row text-center small">
+                                <div class="col-3"><div class="text-muted">Nights</div><div class="fw-bold" id="calcNights">0</div></div>
+                                <div class="col-3"><div class="text-muted">Rate</div><div class="fw-bold" id="calcRate">₱0</div></div>
+                                <div class="col-3"><div class="text-muted">Discount</div><div class="fw-bold text-success" id="calcDiscount">₱0</div></div>
+                                <div class="col-3"><div class="text-muted">Due</div><div class="fw-bold text-primary" id="calcAmountDue">₱0</div></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary-custom w-100 mt-3">
+                        <i class="fas fa-check me-2"></i>Submit Reservation
+                    </button>
+                    <p class="small text-muted text-center mt-2 mb-0">
+                        <i class="fas fa-info-circle me-1"></i>Payment is collected at the hotel upon check-in.
+                    </p>
+                </form>
+            </div>
+        </div>
+
+        <!-- Available Rooms -->
+        <div class="col-lg-7">
+            <h5 class="section-title"><i class="fas fa-door-open me-2"></i>Available Rooms</h5>
+            <div class="row g-3">
+                @foreach (var room in Model)
+                {
+                    <div class="col-md-6">
+                        <div class="card h-100 shadow-sm">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <h5 class="mb-0 fw-bold">Room @room.RoomNumber</h5>
+                                    <span class="badge bg-success">Available</span>
+                                </div>
+                                <div class="badge bg-light text-dark border mb-2">@room.RoomType</div>
+                                <p class="small text-muted mb-2">@room.Description</p>
+                                <div class="row text-center border-top pt-2">
+                                    <div class="col-4">
+                                        <div class="small text-muted">Floor</div>
+                                        <div class="fw-semibold">@room.Floor</div>
+                                    </div>
+                                    <div class="col-4">
+                                        <div class="small text-muted">Capacity</div>
+                                        <div class="fw-semibold">@room.Capacity pax</div>
+                                    </div>
+                                    <div class="col-4">
+                                        <div class="small text-muted">Rate/Night</div>
+                                        <div class="fw-bold text-primary">₱@room.RatePerNight.ToString("N0")</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+                @if (!Model.Any())
+                {
+                    <div class="col-12">
+                        <div class="alert alert-warning">
+                            <i class="fas fa-exclamation-triangle me-2"></i>No rooms available at this time. Please try again later.
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+<script src="~/js/site.js"></script>
+</body>
+</html>

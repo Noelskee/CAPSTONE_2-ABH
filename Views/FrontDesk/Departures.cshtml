@@ -1,0 +1,35 @@
+@model List<Reservation>
+@{ ViewData["Title"] = "Today's Departures"; }
+
+<div class="page-card">
+    <h6 class="section-title"><i class="fas fa-sign-out-alt me-2"></i>Today's Departures — @DateTime.Today.ToString("MMMM dd, yyyy")</h6>
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead><tr><th>Reference</th><th>Guest</th><th>Room</th><th>Actual Check-In</th><th>Amount Due</th><th>Action</th></tr></thead>
+            <tbody>
+                @foreach (var r in Model)
+                {
+                    <tr>
+                        <td><a asp-controller="Reservation" asp-action="Details" asp-route-id="@r.Id">@r.ReferenceNumber</a></td>
+                        <td>
+                            <div class="fw-semibold">@r.Guest?.FullName</div>
+                            <div class="small text-muted">@r.Guest?.ContactNumber</div>
+                        </td>
+                        <td>@r.Room?.RoomNumber</td>
+                        <td>@r.ActualCheckIn?.ToString("MMM dd hh:mm tt")</td>
+                        <td>₱@r.AmountDue.ToString("N2")</td>
+                        <td>
+                            <a asp-action="CheckOut" asp-route-id="@r.Id" class="btn btn-sm btn-warning">
+                                <i class="fas fa-sign-out-alt me-1"></i>Check Out
+                            </a>
+                        </td>
+                    </tr>
+                }
+                @if (!Model.Any())
+                {
+                    <tr><td colspan="6" class="text-center text-muted py-4"><i class="fas fa-moon me-2"></i>No departures today.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

@@ -1,0 +1,129 @@
+@model ReservationCreateViewModel
+@{ ViewData["Title"] = "New Reservation"; }
+
+<div class="page-card">
+    <h6 class="section-title"><i class="fas fa-calendar-plus me-2"></i>New Reservation</h6>
+    <form asp-action="Create" method="post">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="All" class="alert alert-danger small"></div>
+
+        <div class="row">
+            <!-- Guest Information -->
+            <div class="col-md-6">
+                <h6 class="fw-semibold text-muted mb-3 border-bottom pb-2">Guest Information</h6>
+                <div class="row g-2">
+                    <div class="col-6">
+                        <label asp-for="GuestFirstName" class="form-label form-label-sm"></label>
+                        <input asp-for="GuestFirstName" class="form-control form-control-sm" />
+                        <span asp-validation-for="GuestFirstName" class="text-danger small"></span>
+                    </div>
+                    <div class="col-6">
+                        <label asp-for="GuestLastName" class="form-label form-label-sm"></label>
+                        <input asp-for="GuestLastName" class="form-control form-control-sm" />
+                    </div>
+                    <div class="col-12">
+                        <label asp-for="GuestEmail" class="form-label form-label-sm"></label>
+                        <input asp-for="GuestEmail" class="form-control form-control-sm" />
+                    </div>
+                    <div class="col-6">
+                        <label asp-for="GuestContact" class="form-label form-label-sm"></label>
+                        <input asp-for="GuestContact" class="form-control form-control-sm" />
+                    </div>
+                    <div class="col-6">
+                        <label asp-for="GuestNationality" class="form-label form-label-sm"></label>
+                        <input asp-for="GuestNationality" class="form-control form-control-sm" placeholder="e.g. Filipino" />
+                    </div>
+                    <div class="col-6">
+                        <div class="form-check mt-2">
+                            <input asp-for="IsSeniorCitizen" class="form-check-input" id="IsSeniorCitizen" />
+                            <label asp-for="IsSeniorCitizen" class="form-check-label small">Senior Citizen (20% discount)</label>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="form-check mt-2">
+                            <input asp-for="IsPwd" class="form-check-input" id="IsPwd" />
+                            <label asp-for="IsPwd" class="form-check-label small">PWD (20% discount)</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Reservation Details -->
+            <div class="col-md-6">
+                <h6 class="fw-semibold text-muted mb-3 border-bottom pb-2">Reservation Details</h6>
+                <div class="row g-2">
+                    <div class="col-12">
+                        <label asp-for="RoomId" class="form-label form-label-sm"></label>
+                        <select asp-for="RoomId" class="form-select form-select-sm" id="RoomId">
+                            <option value="">-- Select a Room --</option>
+                            @foreach (var room in Model.AvailableRooms)
+                            {
+                                <option value="@room.Id" data-rate="@room.RatePerNight">
+                                    Room @room.RoomNumber — @room.RoomType (₱@room.RatePerNight.ToString("N0")/night, Cap: @room.Capacity)
+                                </option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-6">
+                        <label asp-for="CheckInDate" class="form-label form-label-sm"></label>
+                        <input asp-for="CheckInDate" type="date" class="form-control form-control-sm" id="CheckInDate" />
+                    </div>
+                    <div class="col-6">
+                        <label asp-for="CheckOutDate" class="form-label form-label-sm"></label>
+                        <input asp-for="CheckOutDate" type="date" class="form-control form-control-sm" id="CheckOutDate" />
+                    </div>
+                    <div class="col-6">
+                        <label asp-for="NumberOfGuests" class="form-label form-label-sm"></label>
+                        <input asp-for="NumberOfGuests" type="number" min="1" class="form-control form-control-sm" />
+                    </div>
+                    <div class="col-6">
+                        <label asp-for="ReservationType" class="form-label form-label-sm"></label>
+                        <select asp-for="ReservationType" class="form-select form-select-sm"
+                            asp-items="Html.GetEnumSelectList<ReservationType>()"></select>
+                    </div>
+                    <div class="col-12">
+                        <label asp-for="SpecialRequests" class="form-label form-label-sm"></label>
+                        <textarea asp-for="SpecialRequests" class="form-control form-control-sm" rows="2"></textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Billing Summary -->
+        <div class="card mt-4 border-primary">
+            <div class="card-header bg-primary text-white py-2">
+                <i class="fas fa-calculator me-2"></i>Billing Summary (Auto-computed)
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col">
+                        <div class="small text-muted">Nights</div>
+                        <div class="fw-bold" id="calcNights">0</div>
+                    </div>
+                    <div class="col">
+                        <div class="small text-muted">Rate/Night</div>
+                        <div class="fw-bold" id="calcRate">₱0.00</div>
+                    </div>
+                    <div class="col">
+                        <div class="small text-muted">Total</div>
+                        <div class="fw-bold" id="calcTotal">₱0.00</div>
+                    </div>
+                    <div class="col">
+                        <div class="small text-muted">Discount (20%)</div>
+                        <div class="fw-bold text-success" id="calcDiscount">₱0.00</div>
+                    </div>
+                    <div class="col">
+                        <div class="small text-muted">Amount Due</div>
+                        <div class="fw-bold text-primary fs-5" id="calcAmountDue">₱0.00</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn btn-primary-custom">
+                <i class="fas fa-save me-1"></i>Create Reservation
+            </button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+    </form>
+</div>

@@ -1,0 +1,50 @@
+@{ Layout = null; }
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Reservation Confirmed – HotelEase</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+    <link rel="stylesheet" href="~/css/site.css"/>
+</head>
+<body style="background:#f4f6f9">
+<div class="d-flex justify-content-center align-items-center" style="min-height:100vh">
+    <div class="card shadow p-4 p-md-5 text-center" style="max-width:500px;width:100%;border-radius:16px">
+        <div style="font-size:4rem;color:#22c55e"><i class="fas fa-check-circle"></i></div>
+        <h3 class="fw-bold mt-3">Reservation Submitted!</h3>
+        <p class="text-muted">Your reservation has been received and is pending confirmation by our staff.</p>
+
+        @if (TempData["RefNumber"] != null)
+        {
+            <div class="alert alert-info mt-3">
+                <div class="small text-muted">Your Reference Number</div>
+                <div class="fs-4 fw-bold">@TempData["RefNumber"]</div>
+                <div class="small text-muted mt-1">Please save this for your records.</div>
+            </div>
+        }
+
+        <div class="border rounded p-3 text-start mt-3 small">
+            <div class="fw-semibold mb-2"><i class="fas fa-info-circle me-2 text-primary"></i>What's next?</div>
+            <ul class="mb-0 ps-3">
+                <li>Our front desk staff will review your reservation.</li>
+                <li>You may receive a confirmation via email.</li>
+                <li>Payment is collected at the hotel upon check-in.</li>
+                <li>Please present your reference number upon arrival.</li>
+            </ul>
+        </div>
+
+        <div class="mt-4 d-flex gap-2 justify-content-center">
+            <a href="/Reservation/Public" class="btn btn-primary-custom">
+                <i class="fas fa-calendar-plus me-1"></i>New Reservation
+            </a>
+            <a href="/Account/Login" class="btn btn-outline-secondary">
+                <i class="fas fa-sign-in-alt me-1"></i>Staff Login
+            </a>
+        </div>
+    </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

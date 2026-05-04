@@ -1,0 +1,135 @@
+@model ReservationDetailViewModel
+@{ ViewData["Title"] = "Reservation Details"; var r = Model.Reservation; }
+
+<div class="row g-3">
+    <div class="col-md-8">
+        <div class="page-card">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h6 class="section-title mb-0"><i class="fas fa-info-circle me-2"></i>@r.ReferenceNumber</h6>
+                @{
+                    var badge = r.Status switch {
+                        ReservationStatus.Pending    => "bg-warning text-dark",
+                        ReservationStatus.Confirmed  => "bg-primary",
+                        ReservationStatus.CheckedIn  => "bg-success",
+                        ReservationStatus.CheckedOut => "bg-secondary",
+                        ReservationStatus.Cancelled  => "bg-danger",
+                        _ => "bg-light text-dark"
+                    };
+                }
+                <span class="badge @badge fs-6">@r.Status</span>
+            </div>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <div class="card bg-light border-0 p-3">
+                        <h6 class="fw-semibold mb-2"><i class="fas fa-user me-2 text-primary"></i>Guest</h6>
+                        <div><strong>@r.Guest?.FullName</strong></div>
+                        <div class="text-muted small">@r.Guest?.Email</div>
+                        <div class="text-muted small">@r.Guest?.ContactNumber</div>
+                        <div class="text-muted small">@r.Guest?.Nationality</div>
+                        @if (r.Guest?.IsSeniorCitizen == true) { <span class="badge bg-info mt-1">Senior Citizen</span> }
+                        @if (r.Guest?.IsPwd == true) { <span class="badge bg-warning text-dark mt-1">PWD</span> }
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card bg-light border-0 p-3">
+                        <h6 class="fw-semibold mb-2"><i class="fas fa-door-open me-2 text-primary"></i>Room</h6>
+                        <div><strong>Room @r.Room?.RoomNumber</strong> – @r.Room?.RoomType</div>
+                        <div class="text-muted small">Floor @r.Room?.Floor | Capacity: @r.Room?.Capacity</div>
+                        <div class="text-muted small">₱@r.Room?.RatePerNight.ToString("N2") / night</div>
+                    </div>
+                </div>
+                <div class="col-12">
+                    <div class="row text-center g-2">
+                        <div class="col">
+                            <div class="small text-muted">Check-In</div>
+                            <div class="fw-bold">@r.CheckInDate.ToString("MMM dd, yyyy")</div>
+                        </div>
+                        <div class="col">
+                            <div class="small text-muted">Check-Out</div>
+                            <div class="fw-bold">@r.CheckOutDate.ToString("MMM dd, yyyy")</div>
+                        </div>
+                        <div class="col">
+                            <div class="small text-muted">Nights</div>
+                            <div class="fw-bold">@r.NumberOfNights</div>
+                        </div>
+                        <div class="col">
+                            <div class="small text-muted">Guests</div>
+                            <div class="fw-bold">@r.NumberOfGuests</div>
+                        </div>
+                        <div class="col">
+                            <div class="small text-muted">Type</div>
+                            <div class="fw-bold">@r.ReservationType</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12">
+                    <div class="card border-primary p-3">
+                        <div class="row text-center">
+                            <div class="col"><div class="small text-muted">Room Charges</div><div class="fw-bold">₱@r.TotalAmount.ToString("N2")</div></div>
+                            <div class="col"><div class="small text-muted">Discount</div><div class="fw-bold text-success">- ₱@r.DiscountAmount.ToString("N2")</div></div>
+                            <div class="col"><div class="small text-muted">Amount Due</div><div class="fw-bold text-primary fs-5">₱@r.AmountDue.ToString("N2")</div></div>
+                            <div class="col"><div class="small text-muted">Paid</div><div class="fw-bold">@(r.IsPaid ? "✅ Yes" : "❌ No")</div></div>
+                        </div>
+                    </div>
+                </div>
+                @if (!string.IsNullOrEmpty(r.SpecialRequests))
+                {
+                    <div class="col-12">
+                        <div class="alert alert-light border mb-0">
+                            <strong>Special Requests:</strong> @r.SpecialRequests
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="page-card">
+            <h6 class="section-title"><i class="fas fa-cogs me-2"></i>Actions</h6>
+            <div class="d-grid gap-2">
+                @if (r.Status == ReservationStatus.Confirmed)
+                {
+                    <form asp-controller="FrontDesk" asp-action="CheckIn" asp-route-id="@r.Id" method="post">
+                        @Html.AntiForgeryToken()
+                        <button class="btn btn-success w-100"><i class="fas fa-sign-in-alt me-2"></i>Check In Guest</button>
+                    </form>
+                }
+                @if (r.Status == ReservationStatus.CheckedIn)
+                {
+                    <a asp-controller="FrontDesk" asp-action="CheckOut" asp-route-id="@r.Id" class="btn btn-warning">
+                        <i class="fas fa-sign-out-alt me-2"></i>Process Check-Out
+                    </a>
+                }
+                @if (r.Status == ReservationStatus.Pending || r.Status == ReservationStatus.Confirmed)
+                {
+                    <form asp-action="Cancel" asp-route-id="@r.Id" method="post"
+                        onsubmit="return confirm('Cancel this reservation?')">
+                        @Html.AntiForgeryToken()
+                        <button class="btn btn-outline-danger w-100"><i class="fas fa-ban me-2"></i>Cancel Reservation</button>
+                    </form>
+                }
+                <a asp-action="Index" class="btn btn-outline-secondary"><i class="fas fa-arrow-left me-2"></i>Back to List</a>
+            </div>
+        </div>
+        @if (Model.LatestBilling != null)
+        {
+            <div class="page-card mt-3">
+                <h6 class="section-title"><i class="fas fa-receipt me-2"></i>Latest Billing</h6>
+                <div class="small">
+                    <div class="d-flex justify-content-between"><span>Room Charges</span><span>₱@Model.LatestBilling.RoomCharges.ToString("N2")</span></div>
+                    <div class="d-flex justify-content-between"><span>Additional</span><span>₱@Model.LatestBilling.AdditionalCharges.ToString("N2")</span></div>
+                    <div class="d-flex justify-content-between text-success"><span>Discount</span><span>- ₱@Model.LatestBilling.Discount.ToString("N2")</span></div>
+                    <hr class="my-1"/>
+                    <div class="d-flex justify-content-between fw-bold"><span>Total</span><span>₱@Model.LatestBilling.TotalAmount.ToString("N2")</span></div>
+                    <div class="d-flex justify-content-between"><span>Paid</span><span>₱@Model.LatestBilling.AmountPaid.ToString("N2")</span></div>
+                    <div class="d-flex justify-content-between"><span>Change</span><span>₱@Model.LatestBilling.Change.ToString("N2")</span></div>
+                    <div class="mt-1 text-muted">@Model.LatestBilling.PaymentMethod</div>
+                </div>
+                <a asp-controller="FrontDesk" asp-action="Receipt" asp-route-billingId="@Model.LatestBilling.Id"
+                   class="btn btn-sm btn-outline-primary mt-2 w-100">
+                    <i class="fas fa-print me-1"></i>Print Receipt
+                </a>
+            </div>
+        }
+    </div>
+</div>

@@ -1,0 +1,45 @@
+@model Room
+@{ ViewData["Title"] = "Add Room"; }
+
+<div class="page-card" style="max-width:600px">
+    <h6 class="section-title"><i class="fas fa-plus me-2"></i>Add New Room</h6>
+    <form asp-action="Create" method="post">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="All" class="alert alert-danger small"></div>
+        <div class="row g-3">
+            <div class="col-6">
+                <label asp-for="RoomNumber" class="form-label"></label>
+                <input asp-for="RoomNumber" class="form-control" />
+            </div>
+            <div class="col-6">
+                <label asp-for="Floor" class="form-label"></label>
+                <input asp-for="Floor" class="form-control" placeholder="e.g. 1, 2, 3" />
+            </div>
+            <div class="col-6">
+                <label asp-for="RoomType" class="form-label"></label>
+                <select asp-for="RoomType" class="form-select" asp-items="Html.GetEnumSelectList<RoomType>()"></select>
+            </div>
+            <div class="col-6">
+                <label asp-for="Capacity" class="form-label"></label>
+                <input asp-for="Capacity" type="number" min="1" class="form-control" />
+            </div>
+            <div class="col-6">
+                <label asp-for="RatePerNight" class="form-label"></label>
+                <div class="input-group"><span class="input-group-text">₱</span>
+                <input asp-for="RatePerNight" type="number" step="0.01" class="form-control" /></div>
+            </div>
+            <div class="col-6">
+                <label asp-for="Status" class="form-label"></label>
+                <select asp-for="Status" class="form-select" asp-items="Html.GetEnumSelectList<RoomStatus>()"></select>
+            </div>
+            <div class="col-12">
+                <label asp-for="Description" class="form-label"></label>
+                <textarea asp-for="Description" class="form-control" rows="2"></textarea>
+            </div>
+        </div>
+        <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn btn-primary-custom"><i class="fas fa-save me-1"></i>Save</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+    </form>
+</div>

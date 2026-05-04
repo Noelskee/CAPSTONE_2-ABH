@@ -1,0 +1,127 @@
+@model ReportResultViewModel
+@{ ViewData["Title"] = Model.Filter.ReportType + " Report"; }
+
+<div class="page-card no-print d-flex gap-2 mb-3">
+    <button onclick="window.print()" class="btn btn-outline-primary btn-sm">
+        <i class="fas fa-print me-1"></i>Print
+    </button>
+    <a asp-action="Index" class="btn btn-outline-secondary btn-sm">
+        <i class="fas fa-arrow-left me-1"></i>New Report
+    </a>
+</div>
+
+<div class="page-card">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h5 class="fw-bold mb-0">@Model.Filter.ReportType Report</h5>
+            <div class="text-muted small">
+                @Model.Filter.DateFrom.ToString("MMMM dd, yyyy") – @Model.Filter.DateTo.ToString("MMMM dd, yyyy")
+            </div>
+        </div>
+        <div class="text-end">
+            <div class="text-muted small">Generated: @DateTime.Now.ToString("MMM dd, yyyy hh:mm tt")</div>
+            @if (Model.Filter.ReportType == "Transactions")
+            {
+                <div class="fw-bold text-primary fs-5">Total Revenue: ₱@Model.TotalRevenue.ToString("N2")</div>
+            }
+            else if (Model.TotalGuests > 0)
+            {
+                <div class="fw-bold">Total Guests: @Model.TotalGuests</div>
+            }
+        </div>
+    </div>
+
+    @if (Model.Filter.ReportType == "Transactions")
+    {
+        <div class="table-responsive">
+            <table class="table table-hover table-sm">
+                <thead>
+                    <tr>
+                        <th>Date</th><th>Reference</th><th>Guest</th><th>Room</th>
+                        <th>Room Charges</th><th>Additional</th><th>Discount</th>
+                        <th>Total</th><th>Payment</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var b in Model.BillingRecords)
+                    {
+                        <tr>
+                            <td class="small">@b.BilledAt.ToString("MMM dd hh:mm tt")</td>
+                            <td>@b.Reservation?.ReferenceNumber</td>
+                            <td>@b.Reservation?.Guest?.FullName</td>
+                            <td>@b.Reservation?.Room?.RoomNumber</td>
+                            <td>₱@b.RoomCharges.ToString("N2")</td>
+                            <td>₱@b.AdditionalCharges.ToString("N2")</td>
+                            <td class="text-success">₱@b.Discount.ToString("N2")</td>
+                            <td class="fw-bold">₱@b.TotalAmount.ToString("N2")</td>
+                            <td><span class="badge bg-light text-dark border">@b.PaymentMethod</span></td>
+                        </tr>
+                    }
+                    @if (!Model.BillingRecords.Any())
+                    {
+                        <tr><td colspan="9" class="text-center text-muted py-4">No records found.</td></tr>
+                    }
+                </tbody>
+                @if (Model.BillingRecords.Any())
+                {
+                    <tfoot class="table-primary fw-bold">
+                        <tr>
+                            <td colspan="4">TOTALS</td>
+                            <td>₱@Model.BillingRecords.Sum(b => b.RoomCharges).ToString("N2")</td>
+                            <td>₱@Model.BillingRecords.Sum(b => b.AdditionalCharges).ToString("N2")</td>
+                            <td>₱@Model.BillingRecords.Sum(b => b.Discount).ToString("N2")</td>
+                            <td>₱@Model.TotalRevenue.ToString("N2")</td>
+                            <td></td>
+                        </tr>
+                    </tfoot>
+                }
+            </table>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover table-sm">
+                <thead>
+                    <tr>
+                        <th>Reference</th><th>Guest</th><th>Room</th><th>Type</th>
+                        <th>Check-In</th><th>Check-Out</th><th>Nights</th>
+                        <th>Guests</th><th>Amount Due</th><th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var r in Model.Reservations)
+                    {
+                        var badge = r.Status switch {
+                            ReservationStatus.Pending    => "bg-warning text-dark",
+                            ReservationStatus.Confirmed  => "bg-primary",
+                            ReservationStatus.CheckedIn  => "bg-success",
+                            ReservationStatus.CheckedOut => "bg-secondary",
+                            ReservationStatus.Cancelled  => "bg-danger",
+                            _ => "bg-light text-dark"
+                        };
+                        <tr>
+                            <td>@r.ReferenceNumber</td>
+                            <td>
+                                <div>@r.Guest?.FullName</div>
+                                <div class="small text-muted">@r.Guest?.ContactNumber</div>
+                            </td>
+                            <td>@r.Room?.RoomNumber (@r.Room?.RoomType)</td>
+                            <td><span class="badge bg-light text-dark border">@r.ReservationType</span></td>
+                            <td>@r.CheckInDate.ToString("MMM dd, yyyy")</td>
+                            <td>@r.CheckOutDate.ToString("MMM dd, yyyy")</td>
+                            <td>@r.NumberOfNights</td>
+                            <td>@r.NumberOfGuests</td>
+                            <td>₱@r.AmountDue.ToString("N2")</td>
+                            <td><span class="badge @badge">@r.Status</span></td>
+                        </tr>
+                    }
+                    @if (!Model.Reservations.Any())
+                    {
+                        <tr><td colspan="10" class="text-center text-muted py-4">No records found.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
